@@ -16,7 +16,7 @@ M.defaults = {
   highlights = {
     file = "WinBar",
     symbol = "WinBar",
-    separator = "Comment",
+    separator = "WinBar",
     empty = "WinBar",
   },
   events = {
