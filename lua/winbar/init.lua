@@ -16,6 +16,10 @@ local winbar_file = "%#WinBarFile#"
 local winbar_symbol = "%#WinBarSymbol#"
 local winbar_empty = "%#WinBarEmpty#"
 
+-- Debounce timer
+local update_debounce_timer = nil
+local debounce_ms = 0
+
 local SymbolKind = {
   File = 1,
   Module = 2,
@@ -200,9 +204,9 @@ local function get_symbol_at_cursor(params, result)
   return symbols
 end
 
----Get LSP document symbols for current buffer
----@return table symbols List of symbols containing cursor
-local function get_lsp_symbols()
+---Get LSP document symbols for current buffer (async callback)
+---@param callback function Callback function(symbols)
+local function get_lsp_symbols(callback)
   local bufnr = api.nvim_get_current_buf()
   local params = {
     textDocument = vim.lsp.util.make_text_document_params(bufnr),
@@ -211,26 +215,28 @@ local function get_lsp_symbols()
 
   local clients = vim.lsp.get_active_clients({ bufnr = bufnr })
   if #clients == 0 then
-    return {}
+    callback({})
+    return
   end
 
-  local results, err = vim.lsp.buf_request_sync(bufnr, "textDocument/documentSymbol", params, 1000)
-
-  if not results or vim.tbl_isempty(results) then
-    return {}
-  end
-
-  for client_id, result in pairs(results) do
-    if result and result.result then
-      if result.result[1] and result.result[1].result then
-        return get_symbol_at_cursor(params, result.result[1].result)
-      else
-        return get_symbol_at_cursor(params, result.result)
-      end
+  vim.lsp.buf_request(bufnr, "textDocument/documentSymbol", params, function(err, result, ctx)
+    if err or not result then
+      callback({})
+      return
     end
-  end
 
-  return {}
+    -- Handle different response formats
+    local symbols
+    if result[1] and result[1].result then
+      symbols = get_symbol_at_cursor(params, result[1].result)
+    elseif type(result) == "table" then
+      symbols = get_symbol_at_cursor(params, result)
+    else
+      symbols = {}
+    end
+
+    callback(symbols)
+  end)
 end
 
 ---Create clickable winbar item for a symbol
@@ -255,16 +261,15 @@ local function create_clickable_item(text, symbol, index)
 end
 
 ---Build the winbar expression string
+---@param symbols table List of symbols to display
 ---@return string winbar_value The complete winbar expression
-local function build_winbar()
+local function build_winbar(symbols)
   local items = {}
 
   if config.options.show_file then
     local filename = get_file_name()
     table.insert(items, winbar_file .. filename)
   end
-
-  local symbols = get_lsp_symbols()
 
   if #symbols > 0 then
     local symbol_items = {}
@@ -319,8 +324,33 @@ function M.update()
     return
   end
 
-  local winbar_value = build_winbar()
-  api.nvim_set_option_value("winbar", winbar_value, { scope = "local" })
+  -- Cancel existing debounce timer
+  if update_debounce_timer then
+    local ok = pcall(function()
+      update_debounce_timer:stop()
+      update_debounce_timer:close()
+    end)
+    update_debounce_timer = nil
+  end
+
+  -- Create new debounce timer
+  update_debounce_timer = vim.defer_fn(function()
+    update_debounce_timer = nil
+
+    -- Show file path immediately
+    local items = {}
+    if config.options.show_file then
+      local filename = get_file_name()
+      table.insert(items, winbar_file .. filename)
+    end
+    api.nvim_set_option_value("winbar", table.concat(items, ""), { scope = "local" })
+
+    -- Get symbols asynchronously
+    get_lsp_symbols(function(symbols)
+      local winbar_value = build_winbar(symbols)
+      api.nvim_set_option_value("winbar", winbar_value, { scope = "local" })
+    end)
+  end, debounce_ms)
 end
 
 ---Toggle winbar on/off
