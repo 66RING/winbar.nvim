@@ -7,7 +7,6 @@ M.defaults = {
   file_formatter = nil,
   symbols = {
     separator = " > ",
-    icon = "",
   },
   exclude = {
     filetypes = {},
