@@ -119,24 +119,38 @@ local function should_show()
 end
 
 ---Get formatted file name with icon
----@return string filename The formatted filename
+---@return string filename The formatted filename or path
 local function get_file_name()
   local bufnr = api.nvim_get_current_buf()
   local filepath = api.nvim_buf_get_name(bufnr)
-  local filename = fn.fnamemodify(filepath, ":t")
 
   if config.options.file_formatter then
     return config.options.file_formatter(filepath)
   end
 
+  local display_path
+  if config.options.show_file_path then
+    -- Show relative path if possible, otherwise full path
+    display_path = fn.fnamemodify(filepath, ":~:.")
+    -- Replace path separator with configured separator
+    local sep = config.options.symbols.separator
+    display_path = display_path:gsub("/", sep)
+  else
+    -- Show only filename
+    display_path = fn.fnamemodify(filepath, ":t")
+  end
+
   if status_web_devicons_ok then
-    local icon, icon_highlight = web_devicons.get_icon(filename)
-    if icon then
-      return icon .. " " .. filename
+    local filename = fn.fnamemodify(filepath, ":t")
+    local icon, icon_hl = web_devicons.get_icon(filename)
+    if icon ~= "" and icon_hl ~= "" then
+      return "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_file .. " " .. display_path
+    else
+      return icon .. " " .. display_path
     end
   end
 
-  return filename
+  return display_path
 end
 
 ---Get symbol hierarchy containing cursor position

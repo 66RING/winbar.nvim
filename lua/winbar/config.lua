@@ -3,6 +3,7 @@ local M = {}
 M.defaults = {
   enabled = true,
   show_file = true,
+  show_file_path = true,
   file_formatter = nil,
   symbols = {
     separator = " > ",
