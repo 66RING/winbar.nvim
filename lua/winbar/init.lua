@@ -131,10 +131,13 @@ local function get_file_name()
   local display_path
   if config.options.show_file_path then
     -- Show relative path if possible, otherwise full path
-    display_path = fn.fnamemodify(filepath, ":~:.")
-    -- Replace path separator with configured separator
+    local path_str = fn.fnamemodify(filepath, ":~:.")
+    -- Split path and join with separator highlight
+    local parts = vim.split(path_str, "/", { plain = true })
     local sep = config.options.symbols.separator
-    display_path = display_path:gsub("/", sep)
+    local sep_hl = winbar_sep .. sep
+
+    display_path = table.concat(parts, sep_hl .. winbar_file)
   else
     -- Show only filename
     display_path = fn.fnamemodify(filepath, ":t")
