@@ -46,6 +46,7 @@ Default configuration:
 require('winbar').setup({
   enabled = true,
   show_file = true,
+  show_file_path = true,
   file_formatter = nil,
   symbols = {
     separator = " > ",
@@ -95,7 +96,8 @@ require('winbar').setup({
 ### Options
 
 - `enabled` (boolean): Enable/disable the plugin
-- `show_file` (boolean): Show the filename in the winbar
+- `show_file` (boolean): Show the filename/path in the winbar
+- `show_file_path` (boolean): Show full relative path instead of just filename
 - `file_formatter` (function|nil): Custom function to format the filename
 - `symbols.separator` (string): Separator between symbols
 - `symbols.icon` (string): Icon prefix for symbols
@@ -103,6 +105,10 @@ require('winbar').setup({
 - `exclude.buftypes` (table): Buftypes to exclude (e.g., `"nofile"`, `"terminal"`)
 - `events` (table): Autocommand events that trigger updates
 - `icons` (table): Custom icons for each symbol kind
+- `icon_highlights` (table): Highlight groups for each icon kind
+- `highlights.file` (string): Highlight group for file name
+- `highlights.symbol` (string): Highlight group for symbols
+- `highlights.separator` (string): Highlight group for separator
 
 ### Example: Using nvim-web-devicons
 
@@ -167,6 +173,16 @@ require('winbar').setup({
   },
 })
 ```
+
+### Example: Show file path instead of filename
+
+```lua
+require('winbar').setup({
+  show_file_path = true,  -- Show relative path with separators: "lua > winbar > init.lua"
+})
+```
+
+Note: Path separators (`/`) are replaced with the configured `symbols.separator`.
 
 ## How it works
 
