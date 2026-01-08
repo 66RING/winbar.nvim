@@ -2,6 +2,8 @@ local config = require("winbar.config")
 local api = vim.api
 local fn = vim.fn
 
+local status_web_devicons_ok, web_devicons = pcall(require, 'nvim-web-devicons')
+
 local M = {}
 
 local winbar_sep = "%#WinBarSeparator#"
@@ -72,9 +74,46 @@ local function get_icon(kind)
   if not kind_name then
     return ""
   end
+
+  -- -- 默认 LSP 符号图标集
+  -- local default_icons = {
+  --   File = " ",
+  --   Module = " ",
+  --   Namespace = " ",
+  --   Package = " ",
+  --   Class = " ",
+  --   Method = " ",
+  --   Property = " ",
+  --   Field = " ",
+  --   Constructor = " ",
+  --   Enum = " ",
+  --   Interface = " ",
+  --   Function = " ",
+  --   Variable = " ",
+  --   Constant = " ",
+  --   String = " ",
+  --   Number = " ",
+  --   Boolean = " ",
+  --   Array = " ",
+  --   Object = " ",
+  --   Key = " ",
+  --   Null = " ",
+  --   EnumMember = " ",
+  --   Struct = " ",
+  --   Event = " ",
+  --   Operator = " ",
+  --   TypeParameter = " ",
+  -- }
+
   local icons = config.options.icons
   local icon = icons[kind_name]
-  return icon or ""
+
+  -- -- 如果配置的图标为空，使用默认图标集
+  -- if not icon or icon == "" then
+  --   icon = default_icons[kind_name] or ""
+  -- end
+
+  return icon
 end
 
 local function should_show()
@@ -110,6 +149,13 @@ local function get_file_name()
 
   if config.options.file_formatter then
     return config.options.file_formatter(filepath)
+  end
+
+  if status_web_devicons_ok then
+    local icon, icon_highlight = web_devicons.get_icon(filename)
+    if icon then
+      return icon .. " " .. filename
+    end
   end
 
   return filename
