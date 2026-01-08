@@ -5,7 +5,7 @@ M.defaults = {
   show_file = true,
   file_formatter = nil,
   symbols = {
-    separator = " " .. ">" .. " ",
+    separator = " > ",
     icon = "",
   },
   exclude = {
