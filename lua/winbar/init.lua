@@ -98,7 +98,6 @@ local function should_show()
     end
   end
 
-  -- 只在有 LSP 客户端时显示
   local clients = vim.lsp.get_active_clients({ bufnr = bufnr })
   if #clients == 0 then
     return false
@@ -204,11 +203,12 @@ local function create_clickable_item(text, symbol, index)
   local start_line = symbol.range.start.line + 1
   local start_col = symbol.range.start.character + 1
 
-  return "%" .. index .. "@v:lua.require'winbar'.goto_symbol@" .. text
-end
+  local func_name = "goto_symbol_" .. index
+  M[func_name] = function()
+    api.nvim_win_set_cursor(0, { start_line, start_col - 1 })
+  end
 
-function M.goto_symbol(line, col, _)
-  api.nvim_win_set_cursor(0, { line, col - 1 })
+  return "%" .. start_line .. "@v:lua.require'winbar'." .. func_name .. "@" .. text
 end
 
 local function build_winbar()
@@ -270,14 +270,12 @@ end
 function M.setup(opts)
   config.setup(opts)
 
-  -- 监听 LSP attach 事件
   api.nvim_create_autocmd("LspAttach", {
     callback = function(event)
       local bufnr = event.buf
       local client = vim.lsp.get_client_by_id(event.data.client_id)
 
       if client and client.server_capabilities.documentSymbolProvider then
-        -- 为这个 buffer 创建更新 autocmd
         api.nvim_create_autocmd(config.options.events, {
           buffer = bufnr,
           callback = function()
@@ -286,7 +284,6 @@ function M.setup(opts)
           desc = "Update winbar for buffer " .. bufnr,
         })
 
-        -- 立即更新一次
         vim.schedule(function()
           M.update()
         end)
