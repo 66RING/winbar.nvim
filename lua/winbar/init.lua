@@ -255,9 +255,10 @@ local function build_winbar()
       local name = symbol.name or ""
 
       -- Build text with icon highlight
+      -- icon uses its own highlight, name uses WinBarSymbol highlight
       local text = ""
       if icon ~= "" and icon_hl ~= "" then
-        text = "%#" .. icon_hl .. "#" .. icon .. "%*" .. " " .. name
+        text = "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_symbol .. " " .. name
       elseif icon ~= "" then
         text = icon .. " " .. name
       else
