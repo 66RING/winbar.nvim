@@ -331,11 +331,12 @@ end
 ---Define default winbar highlight groups
 function M.define_highlights()
   local hl = api.nvim_set_hl
+  local hl_group = config.options.highlights
 
-  hl(0, "WinBarFile", { link = "WinBar", default = true })
-  hl(0, "WinBarSymbol", { link = "WinBar", default = true })
-  hl(0, "WinBarSeparator", { link = "Comment", default = true })
-  hl(0, "WinBarEmpty", { link = "WinBar", default = true })
+  hl(0, "WinBarFile", { link = hl_group.file, default = true })
+  hl(0, "WinBarSymbol", { link = hl_group.symbol, default = true })
+  hl(0, "WinBarSeparator", { link = hl_group.separator, default = true })
+  hl(0, "WinBarEmpty", { link = hl_group.empty, default = true })
 end
 
 return M

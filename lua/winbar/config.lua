@@ -12,6 +12,12 @@ M.defaults = {
     filetypes = {},
     buftypes = {},
   },
+  highlights = {
+    file = "WinBar",
+    symbol = "WinBar",
+    separator = "Comment",
+    empty = "WinBar",
+  },
   events = {
     "BufEnter",
     "CursorMoved",
