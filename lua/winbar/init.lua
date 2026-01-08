@@ -299,8 +299,6 @@ function M.setup(opts)
     desc = "Define winbar highlights",
   })
 
-  api.nvim_create_user_command("WinbarDebug", M.debug, { desc = "Debug winbar" })
-
   M.define_highlights()
 end
 
@@ -311,30 +309,6 @@ function M.define_highlights()
   hl(0, "WinBarSymbol", { link = "WinBar", default = true })
   hl(0, "WinBarSeparator", { link = "Comment", default = true })
   hl(0, "WinBarEmpty", { link = "WinBar", default = true })
-end
-
-function M.debug()
-  local bufnr = api.nvim_get_current_buf()
-  local filepath = api.nvim_buf_get_name(bufnr)
-  local filetype = api.nvim_buf_get_option(bufnr, "filetype")
-  local clients = vim.lsp.get_active_clients({ bufnr = bufnr })
-
-  print("=== WinBar Debug ===")
-  print("File: " .. filepath)
-  print("Filetype: " .. filetype)
-  print("LSP Clients: " .. #clients)
-
-  if #clients > 0 then
-    for _, client in ipairs(clients) do
-      print("  - " .. client.name)
-    end
-  end
-
-  local symbols = get_lsp_symbols()
-  print("Symbols found: " .. #symbols)
-  for i, symbol in ipairs(symbols) do
-    print("  " .. i .. ": " .. (symbol.name or "") .. " (kind: " .. (symbol.kind or "?") .. ")")
-  end
 end
 
 return M
