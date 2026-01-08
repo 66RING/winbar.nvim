@@ -152,9 +152,9 @@ local function get_file_name()
     local filename = fn.fnamemodify(filepath, ":t")
     local icon, icon_hl = web_devicons.get_icon(filename)
     if icon ~= "" and icon_hl ~= "" then
-      return "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_file .. " " .. display_path
+      return " " .. "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_file .. " " .. display_path
     else
-      return icon .. " " .. display_path
+      return " " .. icon .. " " .. display_path
     end
   end
 
