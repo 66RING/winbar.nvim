@@ -75,16 +75,20 @@ local kind_names = {
 
 ---@param kind number The LSP SymbolKind number
 ---@return string icon The icon for the symbol kind
+---@return string hl The highlight group for the icon
 local function get_icon(kind)
   local kind_name = kind_names[kind]
   if not kind_name then
-    return ""
+    return "", ""
   end
 
   local icons = config.options.icons
-  local icon = icons[kind_name]
+  local icon_highlights = config.options.icon_highlights
 
-  return icon
+  local icon = icons[kind_name] or ""
+  local hl = icon_highlights and icon_highlights[kind_name] or ""
+
+  return icon, hl
 end
 
 ---Check if winbar should be displayed for current buffer
@@ -247,9 +251,18 @@ local function build_winbar()
   if #symbols > 0 then
     local symbol_items = {}
     for i, symbol in ipairs(symbols) do
-      local icon = get_icon(symbol.kind)
+      local icon, icon_hl = get_icon(symbol.kind)
       local name = symbol.name or ""
-      local text = icon .. " " .. name
+
+      -- Build text with icon highlight
+      local text = ""
+      if icon ~= "" and icon_hl ~= "" then
+        text = "%#" .. icon_hl .. "#" .. icon .. "%*" .. " " .. name
+      elseif icon ~= "" then
+        text = icon .. " " .. name
+      else
+        text = name
+      end
 
       local clickable = create_clickable_item(text, symbol, i)
       table.insert(symbol_items, winbar_symbol .. clickable)
