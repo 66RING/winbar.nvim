@@ -4,6 +4,10 @@ local fn = vim.fn
 
 local status_web_devicons_ok, web_devicons = pcall(require, 'nvim-web-devicons')
 
+---@class Winbar
+---@field update function Update the winbar for current window
+---@field setup function Setup the winbar plugin with user options
+---@field define_highlights function Define winbar highlight groups
 local M = {}
 
 local winbar_sep = "%#WinBarSeparator#"
@@ -69,6 +73,8 @@ local kind_names = {
   [26] = "TypeParameter",
 }
 
+---@param kind number The LSP SymbolKind number
+---@return string icon The icon for the symbol kind
 local function get_icon(kind)
   local kind_name = kind_names[kind]
   if not kind_name then
@@ -81,6 +87,8 @@ local function get_icon(kind)
   return icon
 end
 
+---Check if winbar should be displayed for current buffer
+---@return boolean show Whether to show the winbar
 local function should_show()
   local bufnr = api.nvim_get_current_buf()
   local filetype = api.nvim_buf_get_option(bufnr, "filetype")
@@ -106,6 +114,8 @@ local function should_show()
   return true
 end
 
+---Get formatted file name with icon
+---@return string filename The formatted filename
 local function get_file_name()
   local bufnr = api.nvim_get_current_buf()
   local filepath = api.nvim_buf_get_name(bufnr)
@@ -125,6 +135,10 @@ local function get_file_name()
   return filename
 end
 
+---Get symbol hierarchy containing cursor position
+---@param params table LSP document symbol params with position
+---@param result table LSP document symbol result (hierarchical)
+---@return table symbols List of parent symbols containing cursor
 local function get_symbol_at_cursor(params, result)
   if not result or vim.tbl_isempty(result) then
     return {}
@@ -164,6 +178,8 @@ local function get_symbol_at_cursor(params, result)
   return symbols
 end
 
+---Get LSP document symbols for current buffer
+---@return table symbols List of symbols containing cursor
 local function get_lsp_symbols()
   local bufnr = api.nvim_get_current_buf()
   local params = {
@@ -195,6 +211,11 @@ local function get_lsp_symbols()
   return {}
 end
 
+---Create clickable winbar item for a symbol
+---@param text string The display text for the item
+---@param symbol table LSP symbol with range information
+---@param index number Unique index for this symbol
+---@return string item Clickable winbar item expression
 local function create_clickable_item(text, symbol, index)
   if not symbol or not symbol.range then
     return text
@@ -211,6 +232,8 @@ local function create_clickable_item(text, symbol, index)
   return "%" .. start_line .. "@v:lua.require'winbar'." .. func_name .. "@" .. text
 end
 
+---Build the winbar expression string
+---@return string winbar_value The complete winbar expression
 local function build_winbar()
   local items = {}
 
@@ -252,6 +275,7 @@ local function build_winbar()
   return table.concat(items, "")
 end
 
+---Update winbar for current window
 function M.update()
   if not config.options.enabled then
     api.nvim_set_option_value("winbar", nil, { scope = "local" })
@@ -267,6 +291,8 @@ function M.update()
   api.nvim_set_option_value("winbar", winbar_value, { scope = "local" })
 end
 
+---Setup winbar plugin with user configuration
+---@param opts table|nil User configuration options
 function M.setup(opts)
   config.setup(opts)
 
@@ -302,6 +328,7 @@ function M.setup(opts)
   M.define_highlights()
 end
 
+---Define default winbar highlight groups
 function M.define_highlights()
   local hl = api.nvim_set_hl
 
