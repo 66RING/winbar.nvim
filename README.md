@@ -127,6 +127,19 @@ require('winbar').setup({
 })
 ```
 
+## Toggle Winbar
+
+You can toggle the winbar on/off:
+
+```vim
+:lua require('winbar').toggle()
+```
+
+Or create a key mapping:
+
+```lua
+vim.keymap.set('n', '<leader>w', ':lua require("winbar").toggle()<CR>')
+```
 
 ## License
 

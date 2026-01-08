@@ -6,6 +6,7 @@ local status_web_devicons_ok, web_devicons = pcall(require, 'nvim-web-devicons')
 
 ---@class Winbar
 ---@field update function Update the winbar for current window
+---@field toggle function Toggle winbar on/off
 ---@field setup function Setup the winbar plugin with user options
 ---@field define_highlights function Define winbar highlight groups
 local M = {}
@@ -320,6 +321,31 @@ function M.update()
 
   local winbar_value = build_winbar()
   api.nvim_set_option_value("winbar", winbar_value, { scope = "local" })
+end
+
+---Toggle winbar on/off
+---@return boolean enabled New enabled state
+function M.toggle()
+  config.options.enabled = not config.options.enabled
+
+  -- Update all windows
+  for _, win in ipairs(api.nvim_list_wins()) do
+    local buf = api.nvim_win_get_buf(win)
+    if config.options.enabled then
+      -- Re-enable winbar for buffers that should show it
+      local clients = vim.lsp.get_active_clients({ bufnr = buf })
+      if #clients > 0 then
+        api.nvim_win_call(win, function()
+          M.update()
+        end)
+      end
+    else
+      -- Disable winbar
+      api.nvim_win_set_option(win, "winbar", "")
+    end
+  end
+
+  return config.options.enabled
 end
 
 ---Setup winbar plugin with user configuration
