@@ -2,6 +2,8 @@
 
 A simple Neovim winbar plugin that displays LSP symbol hierarchy information, similar to VSCode's breadcrumbs navigation.
 
+<img width="888" height="433" alt="image" src="https://github.com/user-attachments/assets/7acc03c9-ca9e-4b99-acfa-85a9365c5a9a" />
+
 ## Features
 
 - Display LSP symbol hierarchy (Class, Method, Function, etc.)
