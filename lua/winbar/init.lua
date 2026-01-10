@@ -154,7 +154,7 @@ local function get_file_name()
     if icon ~= "" and icon ~= nil and icon_hl ~= "" and icon_hl ~= nil then
       return " " .. "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_file .. " " .. display_path
     else
-      return " " .. icon .. " " .. display_path
+      return " " .. display_path
     end
   end
 
