@@ -151,7 +151,7 @@ local function get_file_name()
   if status_web_devicons_ok then
     local filename = fn.fnamemodify(filepath, ":t")
     local icon, icon_hl = web_devicons.get_icon(filename)
-    if icon ~= "" and icon_hl ~= "" then
+    if icon ~= "" and icon ~= nil and icon_hl ~= "" and icon_hl ~= nil then
       return " " .. "%#" .. icon_hl .. "#" .. icon .. "%*" .. winbar_file .. " " .. display_path
     else
       return " " .. icon .. " " .. display_path
